@@ -62,5 +62,16 @@ export function createInteraction(scene:T.Scene,camera:T.Camera,hint:HTMLElement
    inventory.place(counter?'counter':'shelf');
   }else if(!counter){target=select();if(!target||!inventory.take(target))return;const u=units.get(target)!;visibleStock(u,false);const n=individual.indexOf(u.mesh);if(n>=0)individual.splice(n,1);if(u.slot!==null){used.delete(u.slot);u.slot=null;}camera.add(u.mesh);u.mesh.position.set(.28,-.23,-.55);}
  }
- return {assets,hasHeld:()=>!!inventory.held,update,act,rotate(){if(inventory.held)units.get(inventory.held)!.mesh.rotation.y+=Math.PI/4;}};
+ function qa(){const old=camera.position.clone(),orientation=camera.quaternion.clone(),checks:string[]=[];
+ const aim=(pos:T.Vector3,target:T.Vector3)=>{camera.position.copy(pos);camera.lookAt(target);scene.updateMatrixWorld(true);};
+ const assert=(ok:boolean,msg:string)=>{if(!ok)throw Error(msg);};
+ try{for(const p of catalog){const u=[...units.values()].find(x=>x.product===p&&x.home.z>-3)!;
+ const row=Math.round((u.home.x+3.3)/2.2),side=Math.sign(u.home.x-(-3.3+row*2.2));const from=u.home.clone().add(new T.Vector3(side*.93,.18,0));
+ aim(from,u.home);assert(select()===u.id,'Ray selection '+p.id);act();assert(inventory.held===u.id&&u.mesh.parent===camera,'Pickup '+p.id);
+ aim(new T.Vector3(3.2,1.65,2.45),new T.Vector3(3.6,1.1,3.5));act(true);assert(inventory.locations.get(u.id)==='counter'&&u.mesh.parent===scene,'Counter '+p.id);
+ const placed=u.mesh.position.clone();aim(placed.clone().add(new T.Vector3(0,.5,-.9)),placed);assert(select()===u.id,'Counter selection '+p.id);act();assert(inventory.held===u.id,'Counter pickup '+p.id);
+ aim(from,u.home);act();assert(inventory.locations.get(u.id)==='shelf'&&u.mesh.parent===null,'Return '+p.id);checks.push(p.id);}
+ assert(inventory.locations.size===units.size,'Stock identity count');return {checks,stock:units.size-1};}
+ finally{camera.position.copy(old);camera.quaternion.copy(orientation);scene.updateMatrixWorld(true);}}
+ return {assets,qa,hasHeld:()=>!!inventory.held,update,act,rotate(){if(inventory.held)units.get(inventory.held)!.mesh.rotation.y+=Math.PI/4;}};
 }

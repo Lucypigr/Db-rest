@@ -17,7 +17,7 @@ async function start(){
  let audio:AudioContext|undefined;const volume=hud.querySelector<HTMLInputElement>('#volume')!;
  function sound(){try{audio??=new AudioContext();void audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=420;g.gain.setValueAtTime(Number(volume.value)/100*.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.09);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.1);}catch{}}
  const interaction=createInteraction(scene,camera,hud.querySelector<HTMLElement>('#itemHint')!,store.blockers);
- await Promise.all([store.assets,interaction.assets]);app.dataset.assetsReady='true';
+ await Promise.all([store.assets,interaction.assets]);app.dataset.assetsReady='true';if(new URLSearchParams(location.search).get('qa')==='1'){try{app.dataset.qa=JSON.stringify(interaction.qa());}catch(error){app.dataset.qa=JSON.stringify({error:String(error)});}}
  hud.querySelector<HTMLButtonElement>('#take')!.onclick=()=>{if(active){if(!useDoor())interaction.act();sound();}};
  hud.querySelector<HTMLButtonElement>('#put')!.onclick=()=>{if(active)interaction.act(true);};
  hud.querySelector<HTMLButtonElement>('#turn')!.onclick=()=>{if(active)interaction.rotate();};
