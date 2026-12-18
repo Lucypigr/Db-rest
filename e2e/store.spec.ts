@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 test('desktop scene renders',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/');await expect(page.getByRole('button',{name:'開始遊戲'})).toBeVisible({timeout:30000});
- await expect(page.locator('canvas')).toBeVisible();
+ await expect(page.locator('canvas')).toBeVisible();await expect(page.locator('#app')).toHaveAttribute('data-assets-ready','true',{timeout:30000});
  await page.waitForTimeout(500);
  await page.screenshot({path:'test-results/entrance.png'});
  expect(errors).toEqual([]);
@@ -10,10 +10,10 @@ test('desktop scene renders',async({page})=>{
 test('mobile landscape controls',async({browser})=>{
  const context=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
  const page=await context.newPage();await page.goto('/');
- await page.getByRole('button',{name:'開始遊戲'}).tap({timeout:30000});
+ await expect(page.locator('#app')).toHaveAttribute('data-assets-ready','true',{timeout:30000});await page.getByRole('button',{name:'開始遊戲'}).tap({timeout:30000});
  await expect(page.locator('#stick')).toBeVisible();await expect(page.locator('#look')).toBeVisible();
  await page.screenshot({path:'test-results/mobile.png'});await context.close();
 });
 
-test('quality presets and desktop movement',async({page})=>{await page.goto('/');await page.locator('#quality').selectOption('high');await page.locator('#play').click();const before=await page.locator('#app').getAttribute('data-player-position');await page.keyboard.down('KeyW');await page.waitForTimeout(900);await page.keyboard.up('KeyW');expect(await page.locator('#app').getAttribute('data-player-position')).not.toBe(before);await page.screenshot({path:'test-results/aisle.png'});});
+test('quality presets and desktop movement',async({page})=>{await page.goto('/');await expect(page.locator('#app')).toHaveAttribute('data-assets-ready','true',{timeout:30000});await page.locator('#quality').selectOption('high');await page.locator('#play').click();const before=await page.locator('#app').getAttribute('data-player-position');await page.keyboard.down('KeyW');await page.waitForTimeout(900);await page.keyboard.up('KeyW');expect(await page.locator('#app').getAttribute('data-player-position')).not.toBe(before);await page.screenshot({path:'test-results/aisle.png'});});
 test('floor asset and pause menu',async({page})=>{await page.goto('/');expect((await page.request.get('/assets/floor.jpg')).ok()).toBeTruthy();await page.locator('#quality').selectOption('low');await page.screenshot({path:'test-results/settings.png'});});

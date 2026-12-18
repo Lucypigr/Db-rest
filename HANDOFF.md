@@ -1,9 +1,3 @@
-# 2026-12-19 M01-A
-開發分支 dev/m01-a。場景與控制原型，尚未建置或執行測試。幾何為碰撞驗證用，不是正式美術。下一步安裝依賴、生成 lockfile、修正建置錯誤、驗證碰撞與觸控。倉庫入口及完整場景尚需完善。未部署。
-
-
-## M01 continuation
-- Branch dev/m01-a. M01-A CI 50354889541 passed; product and door baseline CI 50356984642 passed; inventory tests CI 50357323316 passed.
-- Added product meshes, pickup/return/counter placement, rotation, carton, warehouse and refrigerator doors, quality presets, storefront glazing and fixtures.
-- Asset catalog CI 50358110178 passed. Texture download workflow added; artifact not yet verified or committed. Formal models, visual acceptance, mobile movement tests, performance and release remain pending.
-- No Notion, no paid APIs, no release or main merge. Do not mark M01 complete.
+# 2026-12-19 M01 / v0.1.0
+分支 dev/m01-a，前版 d926aed CI #50359502510 成功。已實作基本移動、商品、門、三階畫質。素材前版下載成功 #50358960352 (3 Vitest + 2 Playwright)。
+本批次：下載固定來源地板三張 PBR 貼圖、CC0 紙箱 glTF、限制下載總量與驗證 checksum；新增自動門、貨架完整碰撞、遮擋選取與放置距離、手機暫停。待 CI 驗證。正式貨架設備與商品模型尚未完成；四區截圖、完整操作與效能驗收未完成。未發布；無 Notion。
