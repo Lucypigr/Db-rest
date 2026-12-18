@@ -20,7 +20,7 @@ async function download(file,path,id,author){
 }
 const floor=await json(root+'/files/anti_skid_tiles');
 for(const [key,path] of [['diff','floor.jpg'],['nor_gl','floor-normal.jpg'],['rough','floor-rough.jpg']]){
- const k=Object.keys(floor).find(x=>x===key||x.endsWith('_'+key));const options=floor[k]?.['1k'];const map=options?.jpg??options?.png;if(!map)throw Error('Missing floor '+key);await download(map,path,'anti_skid_tiles','Amal Kumar');
+ const pattern=key==='diff'?/diff|albedo|base.?color/i:key==='nor_gl'?/nor.*gl|normal.*gl/i:/rough/i;const k=Object.keys(floor).find(x=>pattern.test(x)&&floor[x]?.['1k']);const options=floor[k]?.['1k'];const map=options?.jpg??options?.png;if(!map)throw Error('Missing floor '+key+' keys '+JSON.stringify(Object.keys(floor)));await download(map,path,'anti_skid_tiles','Amal Kumar');
 }
 const id='cardboard_box_01',files=await json(root+'/files/'+id),model=files.gltf?.['1k']?.gltf;if(!model)throw Error('Missing GLTF model');
 const bytes=await download(model,'carton/model.gltf',id,'Rahul Chaudhary');
