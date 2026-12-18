@@ -11,19 +11,20 @@ async function start(){
  scene.add(new T.HemisphereLight(0xffffff,0x777777,2));
  const sun=new T.DirectionalLight(0xfff5e5,2);sun.position.set(3,8,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
  scene.add(camera);
- const player=await createPlayer(camera,buildStore(scene));
+ const store=buildStore(scene);const player=await createPlayer(camera,store.solids);
  const hud=document.createElement('div');hud.innerHTML='<div id="cross">+</div><button id="play">開始遊戲</button><div id="hint">WASD 移動｜滑鼠視角｜ESC 暫停</div><div id="itemHint"></div><div id="actions"><button id="take">拿取／放回</button><button id="put">放櫃檯</button><button id="turn">旋轉</button></div><div id="stick"></div><div id="look"></div><div id="rotate">請橫向遊玩</div>';app.append(hud);
  const play=hud.querySelector<HTMLButtonElement>('#play')!,stick=hud.querySelector<HTMLDivElement>('#stick')!,look=hud.querySelector<HTMLDivElement>('#look')!;
  const interaction=createInteraction(scene,camera,hud.querySelector<HTMLElement>('#itemHint')!);
- hud.querySelector<HTMLButtonElement>('#take')!.onclick=()=>{if(active)interaction.act();};
+ hud.querySelector<HTMLButtonElement>('#take')!.onclick=()=>{if(active&&!useDoor())interaction.act();};
  hud.querySelector<HTMLButtonElement>('#put')!.onclick=()=>{if(active)interaction.act(true);};
  hud.querySelector<HTMLButtonElement>('#turn')!.onclick=()=>{if(active)interaction.rotate();};
+ function useDoor(){const ray=new T.Raycaster();ray.far=2.4;ray.setFromCamera(new T.Vector2(),camera);const hit=ray.intersectObjects(store.doors.map(d=>d.mesh))[0];if(!hit)return false;const d=store.doors.find(d=>d.mesh===hit.object)!;if(d.open&&camera.position.distanceTo(new T.Vector3(d.solid.x,1.5,d.solid.z))<.85)return true;d.open=!d.open;d.mesh.position.x=d.solid.x+(d.open?1.3:0);player.setSolid(d.solid,!d.open);return true;}
  const keys=new Set<string>();let active=false,sx=0,sz=0;const touch=matchMedia('(pointer:coarse)').matches;
  function pause(){active=false;keys.clear();sx=sz=0;play.hidden=false;}
  play.onclick=()=>{active=true;play.hidden=true;if(!touch)renderer.domElement.requestPointerLock();};
  document.addEventListener('pointerlockchange',()=>{if(!touch&&!document.pointerLockElement)pause();});
  addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
- addEventListener('keydown',e=>{if(e.code==='Escape')pause();if(active){keys.add(e.code);if(!e.repeat){if(e.code==='KeyE')interaction.act();if(e.code==='KeyF')interaction.act(true);if(e.code==='KeyR')interaction.rotate();}}});addEventListener('keyup',e=>keys.delete(e.code));
+ addEventListener('keydown',e=>{if(e.code==='Escape')pause();if(active){keys.add(e.code);if(!e.repeat){if(e.code==='KeyE'&&!useDoor())interaction.act();if(e.code==='KeyF')interaction.act(true);if(e.code==='KeyR')interaction.rotate();}}});addEventListener('keyup',e=>keys.delete(e.code));
  addEventListener('mousemove',e=>{if(active&&document.pointerLockElement)player.look(e.movementX,e.movementY);});
  let sid=-1,ox=0,oy=0;stick.onpointerdown=e=>{if(!active||sid!==-1)return;sid=e.pointerId;ox=e.clientX;oy=e.clientY;stick.setPointerCapture(sid);};stick.onpointermove=e=>{if(e.pointerId===sid){sx=T.MathUtils.clamp((e.clientX-ox)/45,-1,1);sz=T.MathUtils.clamp((e.clientY-oy)/45,-1,1);}};stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===sid){sid=-1;sx=sz=0;}};
  let lid=-1,lx=0,ly=0;look.onpointerdown=e=>{if(!active||lid!==-1)return;lid=e.pointerId;lx=e.clientX;ly=e.clientY;look.setPointerCapture(lid);};look.onpointermove=e=>{if(active&&e.pointerId===lid){player.look(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;}};look.onpointerup=look.onpointercancel=look.onlostpointercapture=e=>{if(e.pointerId===lid)lid=-1;};
