@@ -12,7 +12,7 @@ async function start(){
  const sun=new T.DirectionalLight(0xfff5e5,2);sun.position.set(3,8,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
  scene.add(camera);
  const store=buildStore(scene);const player=await createPlayer(camera,store.solids);
- const hud=document.createElement('div');hud.innerHTML='<div id="cross">+</div><button id="play">開始遊戲</button><div id="hint">WASD 移動｜滑鼠視角｜ESC 暫停</div><div id="itemHint"></div><div id="actions"><button id="take">拿取／放回</button><button id="put">放櫃檯</button><button id="turn">旋轉</button></div><div id="stick"></div><div id="look"></div><div id="rotate">請橫向遊玩</div>';app.append(hud);
+ const hud=document.createElement('div');hud.innerHTML='<div id="cross">+</div><button id="play">開始遊戲</button><div id="hint">WASD 移動｜滑鼠視角｜ESC 暫停</div><div id="settings"><label>畫質 <select id="quality"><option value="low">低</option><option value="medium">中</option><option value="high">高</option></select></label></div><div id="itemHint"></div><div id="actions"><button id="take">拿取／放回</button><button id="put">放櫃檯</button><button id="turn">旋轉</button></div><div id="stick"></div><div id="look"></div><div id="rotate">請橫向遊玩</div>';app.append(hud);
  const play=hud.querySelector<HTMLButtonElement>('#play')!,stick=hud.querySelector<HTMLDivElement>('#stick')!,look=hud.querySelector<HTMLDivElement>('#look')!;
  const interaction=createInteraction(scene,camera,hud.querySelector<HTMLElement>('#itemHint')!);
  hud.querySelector<HTMLButtonElement>('#take')!.onclick=()=>{if(active&&!useDoor())interaction.act();};
@@ -20,8 +20,9 @@ async function start(){
  hud.querySelector<HTMLButtonElement>('#turn')!.onclick=()=>{if(active)interaction.rotate();};
  function useDoor(){const ray=new T.Raycaster();ray.far=2.4;ray.setFromCamera(new T.Vector2(),camera);const hit=ray.intersectObjects(store.doors.map(d=>d.mesh))[0];if(!hit)return false;const d=store.doors.find(d=>d.mesh===hit.object)!;if(d.open&&camera.position.distanceTo(new T.Vector3(d.solid.x,1.5,d.solid.z))<.85)return true;d.open=!d.open;d.mesh.position.x=d.solid.x+(d.open?1.3:0);player.setSolid(d.solid,!d.open);return true;}
  const keys=new Set<string>();let active=false,sx=0,sz=0;const touch=matchMedia('(pointer:coarse)').matches;
- function pause(){active=false;keys.clear();sx=sz=0;play.hidden=false;}
- play.onclick=()=>{active=true;play.hidden=true;if(!touch)renderer.domElement.requestPointerLock();};
+ const quality=hud.querySelector<HTMLSelectElement>('#quality')!;const settings=hud.querySelector<HTMLElement>('#settings')!;quality.value=touch?'low':'medium';function applyQuality(){const q=quality.value;renderer.setPixelRatio(Math.min(devicePixelRatio,q==='low'?1:q==='medium'?1.5:2));renderer.shadowMap.enabled=q!=='low';sun.shadow.mapSize.set(q==='high'?2048:1024,q==='high'?2048:1024);sun.shadow.map?.dispose();sun.shadow.map=null;scene.traverse(o=>{if(o instanceof T.Mesh)o.material instanceof T.Material&&(o.material.needsUpdate=true);});}quality.onchange=applyQuality;applyQuality();
+ function pause(){settings.hidden=false;active=false;keys.clear();sx=sz=0;play.hidden=false;}
+ play.onclick=()=>{active=true;play.hidden=true;settings.hidden=true;if(!touch)renderer.domElement.requestPointerLock();};
  document.addEventListener('pointerlockchange',()=>{if(!touch&&!document.pointerLockElement)pause();});
  addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
  addEventListener('keydown',e=>{if(e.code==='Escape')pause();if(active){keys.add(e.code);if(!e.repeat){if(e.code==='KeyE'&&!useDoor())interaction.act();if(e.code==='KeyF')interaction.act(true);if(e.code==='KeyR')interaction.rotate();}}});addEventListener('keyup',e=>keys.delete(e.code));
