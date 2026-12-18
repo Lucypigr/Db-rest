@@ -32,6 +32,7 @@ export function createInteraction(scene:T.Scene,camera:T.Camera,hint:HTMLElement
  for(let row=0;row<4;row++)for(const side of [-1,1])for(let level=0;level<3;level++)for(let n=0;n<12;n++){
    const p=catalog[(row*3+level+Math.floor(n/4))%12],home=new T.Vector3(-3.3+row*2.2+side*.29,.2+level*.48+.03,-2.02+n*.275);locations.push({p,home});
  }
+ for(let fridge=0;fridge<3;fridge++)for(let level=0;level<3;level++)for(let n=0;n<6;n++)locations.push({p:catalog[(fridge*2+level)%6],home:new T.Vector3(-3.4+fridge*1.2-.43+n*.17,.23+level*.5,-4.35)});
  for(const p of catalog){
   const {g,height}=model(p);g.updateMatrixWorld(true);const list=locations.filter(x=>x.p===p);
   const batch=(g.children as T.Mesh[]).map(part=>{const b=new T.InstancedMesh(part.geometry,part.material,list.length);b.userData.stockIds=[] as string[];b.castShadow=false;b.receiveShadow=true;scene.add(b);batches.push(b);return b;});
@@ -39,7 +40,7 @@ export function createInteraction(scene:T.Scene,camera:T.Camera,hint:HTMLElement
    batch.forEach((b,j)=>{b.userData.stockIds[index]=id;b.setMatrixAt(index,matrix.makeTranslation(home.x,home.y,home.z).multiply(g.children[j].matrix));});});
   batch.forEach(b=>{b.instanceMatrix.needsUpdate=true;b.computeBoundingSphere();});
  }
- const carton=new T.Group();carton.userData.id='carton-box';carton.position.set(3.75,.46,-4.35);scene.add(carton);individual.push(carton);
+ const carton=new T.Group();carton.userData.id='carton-box';carton.position.set(3.75,.46,-5.8);scene.add(carton);individual.push(carton);
  units.set('carton-box',{id:'carton-box',product:null,home:carton.position.clone(),mesh:carton,index:0,batch:[],slot:null});
  const assets=new GLTFLoader().loadAsync('./assets/carton/model.gltf').then(({scene:model})=>{const b=new T.Box3().setFromObject(model);const size=b.getSize(new T.Vector3());const center=b.getCenter(new T.Vector3());const scale=.42/Math.max(size.x,size.y,size.z);if(!Number.isFinite(scale))throw Error('Invalid carton model');model.scale.setScalar(scale);model.position.copy(center.multiplyScalar(-scale));carton.add(model);model.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=true;o.receiveShadow=true;}});});
  const inventory=new Inventory([...units.keys()]),ray=new T.Raycaster();ray.far=2.4;let target:string|null=null;
