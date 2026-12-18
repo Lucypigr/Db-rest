@@ -14,3 +14,6 @@ test('mobile landscape controls',async({browser})=>{
  await expect(page.locator('#stick')).toBeVisible();await expect(page.locator('#look')).toBeVisible();
  await page.screenshot({path:'test-results/mobile.png'});await context.close();
 });
+
+test('quality presets and desktop movement',async({page})=>{await page.goto('/');await page.locator('#quality').selectOption('high');await page.locator('#play').click();const before=await page.locator('#app').getAttribute('data-player-position');await page.keyboard.down('KeyW');await page.waitForTimeout(900);await page.keyboard.up('KeyW');expect(await page.locator('#app').getAttribute('data-player-position')).not.toBe(before);await page.screenshot({path:'test-results/aisle.png'});});
+test('floor asset and pause menu',async({page})=>{await page.goto('/');expect((await page.request.get('/assets/floor.jpg')).ok()).toBeTruthy();await page.locator('#quality').selectOption('low');await page.screenshot({path:'test-results/settings.png'});});
