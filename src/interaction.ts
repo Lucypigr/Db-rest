@@ -13,13 +13,14 @@ function model(p:Product){
 }
 export function createInteraction(scene:T.Scene,camera:T.Camera,hint:HTMLElement){
  const objects=new Map<string,T.Group>(),homes=new Map<string,T.Vector3>();
- const inventory=new Inventory(catalog.map(p=>p.id));
+ const inventory=new Inventory([...catalog.map(p=>p.id),'carton-box']);
  catalog.forEach((p,i)=>{const g=model(p);g.position.set(-3.05, .79, -1.95+i*.25);g.userData.id=p.id;scene.add(g);objects.set(p.id,g);homes.set(p.id,g.position.clone());});
+ const carton=new T.Group();const cartonMesh=new T.Mesh(new T.BoxGeometry(.42,.32,.32),new T.MeshStandardMaterial({color:0xa17b4e,roughness:.95}));carton.add(cartonMesh);carton.position.set(2.7,.46,-4.35);carton.userData.id='carton-box';scene.add(carton);objects.set('carton-box',carton);homes.set('carton-box',carton.position.clone());
  const ray=new T.Raycaster();ray.far=2.4;
  let target:string|null=null;
- function update(){target=null;if(inventory.held){hint.textContent=catalog.find(p=>p.id===inventory.held)!.name+'｜E 放回｜F 放櫃檯｜R 旋轉';return;}
+ function update(){target=null;if(inventory.held){hint.textContent=(catalog.find(p=>p.id===inventory.held)?.name??'搬運紙箱')+'｜E 放回｜F 放櫃檯｜R 旋轉';return;}
  ray.setFromCamera(new T.Vector2(),camera);const hits=ray.intersectObjects([...objects.values()],true);if(hits.length){let o:T.Object3D|null=hits[0].object;while(o&&!o.userData.id)o=o.parent;target=o?.userData.id??null;}
- const p=catalog.find(p=>p.id===target);hint.textContent=p?p.name+' NT$'+p.price+'｜E 拿取':'瞄準商品以互動';}
- function act(counter=false){const id=inventory.held;if(id){if(counter&&camera.position.distanceTo(new T.Vector3(3.6,1.1,3.5))>2.4)return;const g=objects.get(id)!;scene.add(g);g.position.copy(counter?new T.Vector3(3.15+catalog.findIndex(p=>p.id===id)*.075,1.23,3.5):homes.get(id)!);g.rotation.set(0,0,0);inventory.place(counter?'counter':'shelf');}else if(target&&inventory.take(target)){const g=objects.get(target)!;camera.add(g);g.position.set(.28,-.23,-.55);}}
+ const p=catalog.find(p=>p.id===target);hint.textContent=p?p.name+' NT$'+p.price+'｜E 拿取':target==='carton-box'?'紙箱｜E 搬運':'瞄準商品以互動';}
+ function act(counter=false){const id=inventory.held;if(id){if(counter&&id==='carton-box')return;if(counter&&camera.position.distanceTo(new T.Vector3(3.6,1.1,3.5))>2.4)return;const g=objects.get(id)!;scene.add(g);g.position.copy(counter?new T.Vector3(3.15+catalog.findIndex(p=>p.id===id)*.075,1.23,3.5):homes.get(id)!);g.rotation.set(0,0,0);inventory.place(counter?'counter':'shelf');}else if(target&&inventory.take(target)){const g=objects.get(target)!;camera.add(g);g.position.set(.28,-.23,-.55);}}
  return {update,act,rotate(){if(inventory.held)objects.get(inventory.held)!.rotation.y+=Math.PI/4;}};
 }
