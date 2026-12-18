@@ -1,0 +1,27 @@
+import * as T from 'three';
+import {buildStore} from './store';
+import {createPlayer} from './player';
+import './style.css';
+async function start(){
+ const app=document.querySelector<HTMLDivElement>('#app')!;
+ const scene=new T.Scene();scene.background=new T.Color(0xb5c7d1);
+ const camera=new T.PerspectiveCamera(70,innerWidth/innerHeight,.05,60);
+ const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.toneMapping=T.ACESFilmicToneMapping;app.append(renderer.domElement);
+ scene.add(new T.HemisphereLight(0xffffff,0x777777,2));
+ const sun=new T.DirectionalLight(0xfff5e5,2);sun.position.set(3,8,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ const player=await createPlayer(camera,buildStore(scene));
+ const hud=document.createElement('div');hud.innerHTML='<div id="cross">+</div><button id="play">開始遊戲</button><div id="hint">WASD 移動｜滑鼠視角｜ESC 暫停</div><div id="stick"></div><div id="look"></div><div id="rotate">請橫向遊玩</div>';app.append(hud);
+ const play=hud.querySelector<HTMLButtonElement>('#play')!,stick=hud.querySelector<HTMLDivElement>('#stick')!,look=hud.querySelector<HTMLDivElement>('#look')!;
+ const keys=new Set<string>();let active=false,sx=0,sz=0;const touch=matchMedia('(pointer:coarse)').matches;
+ function pause(){active=false;keys.clear();sx=sz=0;play.hidden=false;}
+ play.onclick=()=>{active=true;play.hidden=true;if(!touch)renderer.domElement.requestPointerLock();};
+ document.addEventListener('pointerlockchange',()=>{if(!touch&&!document.pointerLockElement)pause();});
+ addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+ addEventListener('keydown',e=>{if(e.code==='Escape')pause();if(active)keys.add(e.code);});addEventListener('keyup',e=>keys.delete(e.code));
+ addEventListener('mousemove',e=>{if(active&&document.pointerLockElement)player.look(e.movementX,e.movementY);});
+ let sid=-1,ox=0,oy=0;stick.onpointerdown=e=>{if(!active||sid!==-1)return;sid=e.pointerId;ox=e.clientX;oy=e.clientY;stick.setPointerCapture(sid);};stick.onpointermove=e=>{if(e.pointerId===sid){sx=T.MathUtils.clamp((e.clientX-ox)/45,-1,1);sz=T.MathUtils.clamp((e.clientY-oy)/45,-1,1);}};stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===sid){sid=-1;sx=sz=0;}};
+ let lid=-1,lx=0,ly=0;look.onpointerdown=e=>{if(!active||lid!==-1)return;lid=e.pointerId;lx=e.clientX;ly=e.clientY;look.setPointerCapture(lid);};look.onpointermove=e=>{if(active&&e.pointerId===lid){player.look(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;}};look.onpointerup=look.onpointercancel=look.onlostpointercapture=e=>{if(e.pointerId===lid)lid=-1;};
+ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+ const clock=new T.Clock();let acc=0;renderer.setAnimationLoop(()=>{acc+=Math.min(clock.getDelta(),.1);while(acc>=1/60){player.step(active?(+keys.has('KeyD')-+keys.has('KeyA')+sx):0,active?(+keys.has('KeyS')-+keys.has('KeyW')+sz):0,1/60);acc-=1/60;}renderer.render(scene,camera);});
+}
+start().catch(e=>{document.querySelector('#app')!.textContent='載入失敗：'+String(e);});
