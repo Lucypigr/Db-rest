@@ -7,3 +7,5 @@ CI [#50362087661](https://github.com/Lucypigr/Db-rest/actions/runs/50362087661)�
 runtime audit 0；開發依賴告警 8 待處理。未合併 main，未部署，無 Notion。不提前 M02。
 
 2026-12-19 Alpha 試玩部署：使用已驗證 artifact 原始 dist，Actions #50363923083 成功寫入 gh-pages，version.json 已核對 sourceCommit 654d54e；線上 https://lucypigr.github.io/Db-rest/ 仍為 GitHub Pages 404，待 repo 管理員啟用 Deploy from a branch → gh-pages / (root)。未合併 main，M01 尚未正式發布。
+
+2026-12-19 Alpha 試玩已部署：Pages build and deployment #50366913573 success，gh-pages commit 479cb61eee410ea0a5b6f6020ef4fbfeb4c70b43。線上首頁 HTTP 200，version.json 確認 0.1.0-alpha / 654d54e / 50362087661。雲端瀏覽器 WebGL context 建立失敗，尚未確認 iPhone 實際遊玩；先前 CI Playwright 7/7 通過。M01 正式驗收仍未完成。
