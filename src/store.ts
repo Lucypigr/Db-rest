@@ -1,7 +1,7 @@
 import * as T from 'three';
 export type Solid={x:number;y:number;z:number;w:number;h:number;d:number};
 export function buildStore(scene:T.Scene){
- const solids:Solid[]=[];
+ const solids:Solid[]=[]; const doors:{mesh:T.Mesh;solid:Solid;open:boolean;name:string}[]=[];
  function box(x:number,y:number,z:number,w:number,h:number,d:number,color:number,solid=true,metalness=0){
  const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.55,metalness}));
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(solid)solids.push({x,y,z,w,h,d});return m;
@@ -15,8 +15,10 @@ export function buildStore(scene:T.Scene){
  box(3.6,.55,3.5,2.2,1.1,.9,0x424c50);
  box(3.6,1.3,3.5,.4,.35,.25,0x202426,false);
  for(let i=0;i<3;i++)box(-3.4+i*1.2,1.1,-4.35,1.1,2.2,1,0x9fa9ad,true,.5);
- box(2.7,1.5,-3.7,4.4,3,.12,0xdad8ce);
+ box(3.35,1.5,-3.7,3.1,3,.12,0xdad8ce);
+ const door=box(1.15,1.2,-3.7,1.3,2.4,.12,0x797d7c);doors.push({mesh:door,solid:solids[solids.length-1],open:false,name:'倉庫門'});
+ box(2.7,.15,-4.45,2.8,.3,.6,0x777777);
  box(.55,1.5,-4.4,.12,3,1.4,0xdad8ce);
  for(let i=0;i<4;i++){const l=new T.PointLight(0xfff4df,16,8,2);l.position.set(-3+i*2,2.9,0);scene.add(l);}
- return solids;
+ return {solids,doors};
 }
