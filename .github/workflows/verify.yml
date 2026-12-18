@@ -14,9 +14,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: node scripts/fetch-assets.mjs
       - run: npm run build
+      - run: du -sb dist && npm audit --omit=dev --json > asset-research/runtime-audit.json || true
       - run: npm test
       - run: npm install --no-save --package-lock=false @playwright/test@1.49.1
       - run: npx playwright install --with-deps chromium
