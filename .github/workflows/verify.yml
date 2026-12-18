@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
+      - run: node scripts/fetch-assets.mjs
       - run: npm run build
       - run: npm test
       - run: npm install --no-save --package-lock=false @playwright/test@1.49.1
@@ -26,4 +27,6 @@ jobs:
           name: verification
           path: |
             test-results/
+            asset-research/
+            dist/
             package-lock.json
