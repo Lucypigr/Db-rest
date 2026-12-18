@@ -1,0 +1,41 @@
+name: Prepare M01 Alpha Pages
+on:
+  push:
+    branches: [preview/alpha]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: verification
+          run-id: 50362087661
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/m01-alpha
+      - name: Publish verified build to Pages branch
+        env:
+          SOURCE_SHA: 654d54ec69a32203784d53e1215f7f0bee6b5389
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/m01-alpha/dist"
+          test -f "$source_dir/index.html"
+          git fetch origin
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git checkout -b gh-pages origin/gh-pages
+            git rm -r --ignore-unmatch .
+          else
+            git switch --orphan gh-pages
+          fi
+          cp -a "$source_dir/." .
+          touch .nojekyll
+          printf '{"version":"0.1.0-alpha","sourceCommit":"%s","verificationRun":50362087661}\n' "$SOURCE_SHA" > version.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Publish verified M01 alpha preview"
+          git push origin HEAD:refs/heads/gh-pages
