@@ -14,7 +14,7 @@ export function buildStore(scene:T.Scene){
  for(let i=0;i<4;i++){const x=-3.3+i*2.2;box(x,.85,-.5,.08,1.7,3.5,0x777d80,true,.5);for(let j=0;j<4;j++)box(x,.2+j*.48,-.5,.85,.06,3.5,0xd2d5d5,true,.3);}
  box(3.6,.55,3.5,2.2,1.1,.9,0x424c50);
  box(3.6,1.3,3.5,.4,.35,.25,0x202426,false);
- for(let i=0;i<3;i++)box(-3.4+i*1.2,1.1,-4.35,1.1,2.2,1,0x9fa9ad,true,.5);
+ for(let i=0;i<3;i++){const x=-3.4+i*1.2;box(x,1.1,-4.75,1.1,2.2,.35,0x9fa9ad,true,.5);for(let j=0;j<4;j++)box(x,.2+j*.5,-4.35,1.05,.05,.55,0xc3c8cb);const m=box(x,1.1,-4.02,1.05,2.2,.08,0x9ab9c4);(m.material as T.MeshStandardMaterial).transparent=true;(m.material as T.MeshStandardMaterial).opacity=.48;doors.push({mesh:m,solid:solids[solids.length-1],open:false,name:'冷藏櫃門'});}
  box(3.35,1.5,-3.7,3.1,3,.12,0xdad8ce);
  const door=box(1.15,1.2,-3.7,1.3,2.4,.12,0x797d7c);doors.push({mesh:door,solid:solids[solids.length-1],open:false,name:'倉庫門'});
  box(2.7,.15,-4.45,2.8,.3,.6,0x777777);
