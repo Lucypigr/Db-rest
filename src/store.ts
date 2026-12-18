@@ -1,3 +1,4 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as T from 'three';
 export type Solid={x:number;y:number;z:number;w:number;h:number;d:number};
 export function buildStore(scene:T.Scene){
@@ -8,14 +9,14 @@ export function buildStore(scene:T.Scene){
  }
  const floor=box(0,-.1,0,10,.2,10,0xb8b6af);
  const loader=new T.TextureLoader();const floorMat=floor.material as T.MeshStandardMaterial;
- const assets=Promise.all((['map','normalMap','roughnessMap'] as const).map(async(k,i)=>{const tex=await loader.loadAsync('./assets/'+['floor.jpg','floor-normal.jpg','floor-rough.jpg'][i]);if(i===0)tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(5.5,5.5);floorMat[k]=tex;floorMat.needsUpdate=true;}));
+ const textures=Promise.all((['map','normalMap','roughnessMap'] as const).map(async(k,i)=>{const tex=await loader.loadAsync('./assets/'+['floor.jpg','floor-normal.jpg','floor-rough.jpg'][i]);if(i===0)tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(5.5,5.5);floorMat[k]=tex;floorMat.needsUpdate=true;}));
  box(0,3.25,0,10,.1,10,0xe9e9e5,false);
  for(let i=0;i<4;i++)box(-3+i*2,3.12,0,.3,.06,3.5,0xffffff,false);
  box(0,.04,5.8,10,.08,1.4,0xb0b0aa);
  for(let i=0;i<5;i++)box(-4+i*2,.015,7.3,1,.02,.12,0xe8e6d5,false);
  box(4.25,.55,-1.5,1.2,1.1,2.2,0x676e71);
  box(4.25,1.28,-1.8,.55,.35,.45,0x25292a,false);
- box(4.25,1.28,-.9,.65,.35,.45,0x94999a,false);
+ 
  box(-4.25,.55,2.9,1.1,1.1,1.8,0xaab4b7);
 
  box(-5,1.6,0,.15,3.2,10,0xe6e4dc);box(5,1.6,0,.15,3.2,10,0xe6e4dc);
@@ -32,8 +33,12 @@ export function buildStore(scene:T.Scene){
  box(3.35,1.5,-3.7,3.1,3,.12,0xdad8ce);
  const door=box(1.15,1.2,-3.7,1.3,2.4,.12,0x797d7c);doors.push({mesh:door,solid:solids[solids.length-1],open:false,name:'倉庫門'});
  box(3.75,.15,-4.45,1.6,.3,.6,0x777777);
- for(const x of [3.05,4.45])box(x,1.15,-4.65,.05,2.3,.5,0x767d82,false,.8);for(let j=0;j<3;j++)box(3.75,.3+j*.65,-4.65,1.45,.06,.5,0x8c9297,false,.6);
+ 
  box(.55,1.5,-4.4,.12,3,1.4,0xdad8ce);
  for(let i=0;i<4;i++){const l=new T.PointLight(0xfff4df,16,8,2);l.position.set(-3+i*2,2.9,0);scene.add(l);}
+ const gltf=new GLTFLoader();
+ async function fixture(path:string,pos:T.Vector3,size:T.Vector3){const {scene:model}=await gltf.loadAsync('./assets/'+path+'/model.gltf');const b=new T.Box3().setFromObject(model);const extent=b.getSize(new T.Vector3());const center=b.getCenter(new T.Vector3());const k=Math.min(size.x/extent.x,size.y/extent.y,size.z/extent.z);if(!Number.isFinite(k)||k<=0)throw Error('Invalid fixture '+path);const g=new T.Group();model.scale.setScalar(k);model.position.set(-center.x*k,-b.min.y*k,-center.z*k);g.add(model);g.position.copy(pos);scene.add(g);model.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=true;o.receiveShadow=true;}});}
+ const assets=Promise.all([textures,fixture('shelf',new T.Vector3(3.75,.3,-4.5),new T.Vector3(1.6,2.1,.65)),fixture('microwave',new T.Vector3(4.25,1.1,-.9),new T.Vector3(.65,.5,.45))]);
+ const sign=document.createElement('canvas');sign.width=1024;sign.height=256;const ctx=sign.getContext('2d')!;ctx.fillStyle='#254b42';ctx.fillRect(0,0,1024,256);ctx.fillStyle='#f3eee1';ctx.font='bold 120px sans-serif';ctx.textAlign='center';ctx.fillText('便利人生',512,145);ctx.font='38px sans-serif';ctx.fillText('CONVENIENCE LIFE',512,211);const signTex=new T.CanvasTexture(sign);signTex.colorSpace=T.SRGBColorSpace;const signMesh=new T.Mesh(new T.PlaneGeometry(3.5,.63),new T.MeshBasicMaterial({map:signTex,side:T.DoubleSide}));signMesh.position.set(0,2.83,5.17);scene.add(signMesh);
  return {solids,doors,blockers,assets};
 }
