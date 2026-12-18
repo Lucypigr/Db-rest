@@ -1,0 +1,3 @@
+import {test,expect} from 'vitest';import {catalog,Inventory} from './products';
+test('12 unique products',()=>{expect(catalog.length).toBe(12);expect(new Set(catalog.map(p=>p.id)).size).toBe(12);});
+test('pickup and placement preserve identity',()=>{const i=new Inventory(catalog.map(p=>p.id));for(const p of catalog){expect(i.take(p.id)).toBe(true);expect(i.take(p.id)).toBe(false);expect(i.locations.get(p.id)).toBe('hand');expect(i.place('counter')).toBe(true);expect(i.locations.get(p.id)).toBe('counter');expect(i.take(p.id)).toBe(true);expect(i.place('shelf')).toBe(true);}expect(i.locations.size).toBe(12);expect(i.held).toBeNull();});
