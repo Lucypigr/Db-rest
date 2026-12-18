@@ -7,7 +7,7 @@ export function buildStore(scene:T.Scene){
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(solid)solids.push({x,y,z,w,h,d});return m;
  }
  const floor=box(0,-.1,0,10,.2,10,0xb8b6af);
- const loader=new T.TextureLoader();loader.load(import.meta.env.BASE_URL+'assets/floor.jpg',tex=>{tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(5,5);(floor.material as T.MeshStandardMaterial).map=tex;(floor.material as T.MeshStandardMaterial).needsUpdate=true;},undefined,()=>{});
+ const loader=new T.TextureLoader();loader.load('./assets/floor.jpg',tex=>{tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(5,5);(floor.material as T.MeshStandardMaterial).map=tex;(floor.material as T.MeshStandardMaterial).needsUpdate=true;},undefined,()=>{});
  box(0,3.25,0,10,.1,10,0xe9e9e5,false);
  for(let i=0;i<4;i++)box(-3+i*2,3.12,0,.3,.06,3.5,0xffffff,false);
  box(0,.04,5.8,10,.08,1.4,0xb0b0aa);
